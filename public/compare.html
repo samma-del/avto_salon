@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Көліктерді салыстыру | Автосалон</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <a href="/">← Каталогқа қайту</a>
+      <h1>Көліктерді салыстыру</h1>
+    </header>
+
+    <section class="filters" aria-label="Салыстырылатын көліктер">
+      <label>
+        Бірінші көлік
+        <select id="car-1" disabled>
+          <option value="">Көлікті таңда</option>
+        </select>
+      </label>
+
+      <label>
+        Екінші көлік
+        <select id="car-2" disabled>
+          <option value="">Көлікті таңда</option>
+        </select>
+      </label>
+
+      <label>
+        Үшінші көлік (міндетті емес)
+        <select id="car-3" disabled>
+          <option value="">Көлікті таңда</option>
+        </select>
+      </label>
+    </section>
+
+    <p id="compare-status" role="status">Көліктер жүктеліп жатыр…</p>
+
+    <div id="comparison" class="comparison" hidden>
+      <table aria-label="Көліктердің сипаттамаларын салыстыру">
+        <thead id="comparison-head"></thead>
+        <tbody id="comparison-body"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    const selects = [...document.querySelectorAll('.filters select')];
+    const status = document.querySelector('#compare-status');
+    const comparison = document.querySelector('#comparison');
+    const head = document.querySelector('#comparison-head');
+    const body = document.querySelector('#comparison-body');
+
+    const number = new Intl.NumberFormat('kk-KZ', {
+      maximumFractionDigits: 2
+    });
+
+    const carsById = new Map();
+
+    function carName(car) {
+      return `${car.brand} ${car.model}`;
+    }
+
+    function addCell(row, tag, text, scope) {
+      const cell = document.createElement(tag);
+      cell.textContent = text ?? 'Көрсетілмеген';
+
+      if (scope) {
+        cell.scope = scope;
+      }
+
+      row.append(cell);
+    }
+
+    function renderComparison() {
+      const chosenIds = selects.map((select) => select.value).filter(Boolean);
+      const chosenCars = chosenIds.map((id) => carsById.get(id));
+
+      for (const select of selects) {
+        for (const option of select.options) {
+          option.disabled =
+            option.value !== select.value && chosenIds.includes(option.value);
+        }
+      }
+
+      comparison.hidden = chosenCars.length < 2;
+
+      if (comparison.hidden) {
+        status.textContent = 'Салыстыру үшін кемінде екі көлікті таңда.';
+        return;
+      }
+
+      head.replaceChildren();
+      body.replaceChildren();
+
+      const headerRow = head.insertRow();
+      addCell(headerRow, 'th', 'Сипаттама', 'col');
+
+      for (const car of chosenCars) {
+        addCell(headerRow, 'th', carName(car), 'col');
+      }
+
+      const fields = [
+        ['Бағасы', (car) => `${number.format(Number(car.price))} ₸`],
+        ['Шыққан жылы', (car) => car.year],
+        ['Түсі', (car) => car.color],
+        ['Кузов түрі', (car) => car.body_type],
+        ['Беріліс қорабы', (car) => car.transmission],
+        ['Отын түрі', (car) => car.fuel_type],
+        ['Жүрісі', (car) => car.mileage_km == null
+          ? null
+          : `${number.format(Number(car.mileage_km))} км`]
+      ];
+
+      for (const [label, getValue] of fields) {
+        const row = body.insertRow();
+        addCell(row, 'th', label, 'row');
+
+        for (const car of chosenCars) {
+          addCell(row, 'td', getValue(car));
+        }
+      }
+
+      status.textContent = `Салыстырылған көлік саны: ${chosenCars.length}`;
+    }
+
+    async function loadCars() {
+      try {
+        const response = await fetch('/api/cars');
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const cars = await response.json();
+
+        if (cars.length < 2) {
+          status.textContent = 'Каталогта салыстыру үшін кемінде екі көлік болуы керек.';
+          return;
+        }
+
+        for (const car of cars) {
+          carsById.set(String(car.car_id), car);
+        }
+
+        for (const select of selects) {
+          for (const [id, car] of carsById) {
+            select.add(new Option(`${carName(car)} · ${car.year}`, id));
+          }
+
+          select.disabled = false;
+          select.addEventListener('change', renderComparison);
+        }
+
+        renderComparison();
+      } catch (error) {
+        status.textContent = 'Көліктер жүктелмеді. Бетті жаңартып көр.';
+        console.error(error);
+      }
+    }
+
+    loadCars();
+  </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тест-драйвқа жазылу | Автосалон</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <a href="/">← Каталогқа қайту</a>
+      <h1>Тест-драйвқа жазылу</h1>
+    </header>
+
+    <form id="test-drive-form">
+      <div class="filters">
+        <label>
+          Көлік
+          <select id="car" required disabled>
+            <option value="">Көлікті таңда</option>
+          </select>
+        </label>
+
+        <label>
+          Атың
+          <input id="customer-name" type="text" minlength="2"
+                 maxlength="80" autocomplete="given-name" required>
+        </label>
+
+        <label>
+          Күні
+          <input id="date" type="date" required>
+        </label>
+
+        <label>
+          Уақыты (Алматы уақыты)
+          <select id="time" required>
+            <option value="">Уақытты таңда</option>
+            <option value="10:00">10:00</option>
+            <option value="11:00">11:00</option>
+            <option value="14:00">14:00</option>
+            <option value="15:00">15:00</option>
+            <option value="16:00">16:00</option>
+          </select>
+        </label>
+      </div>
+
+      <button id="submit" class="favorite-button" type="submit" disabled>
+        Өтінім жіберу
+      </button>
+
+      <p id="booking-message" role="status"></p>
+    </form>
+  </main>
+
+  <script src="/test-drive.js"></script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Марка бойынша статистика | Автосалон</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #101318;
+      color: #f5f6f8;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+
+    main {
+      width: min(1000px, calc(100% - 32px));
+      margin: 48px auto;
+    }
+
+    a {
+      color: #ffc878;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 16px 0 24px;
+      font-size: clamp(28px, 5vw, 44px);
+      line-height: 1.15;
+    }
+
+    #status { color: #c5ccd6; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid #353e4b;
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 520px;
+      border-collapse: collapse;
+      background: #1c222b;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      text-align: right;
+      border-bottom: 1px solid #353e4b;
+    }
+
+    th:first-child { text-align: left; }
+
+    thead th {
+      background: #242c37;
+      color: #ffc878;
+    }
+
+    tbody tr:last-child > * { border-bottom: 0; }
+  </style>
+</head>
+
+<body>
+  <main>
+    <a href="/">← Каталогқа қайту</a>
+    <h1 id="page-title">Марка бойынша статистика</h1>
+
+    <p id="status" role="status">Статистика жүктеліп жатыр…</p>
+
+    <div id="table-wrap" class="table-wrap" hidden>
+      <table aria-labelledby="page-title">
+        <thead>
+          <tr>
+            <th scope="col">Марка</th>
+            <th scope="col">Көлік саны</th>
+            <th scope="col">Ең төмен баға</th>
+            <th scope="col">Ең жоғары баға</th>
+          </tr>
+        </thead>
+        <tbody id="brand-rows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    const statusMessage = document.querySelector('#status');
+    const tableWrap = document.querySelector('#table-wrap');
+    const brandRows = document.querySelector('#brand-rows');
+    const number = new Intl.NumberFormat('kk-KZ', {
+      maximumFractionDigits: 2
+    });
+
+    function formatPrice(value) {
+      return value == null ? '—' : `${number.format(Number(value))} ₸`;
+    }
+
+    async function loadBrandStats() {
+      try {
+        const response = await fetch('/api/stats/brands');
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const stats = await response.json();
+
+        if (stats.length === 0) {
+          statusMessage.textContent = 'Деректер қорында маркалар жоқ.';
+          return;
+        }
+
+        for (const item of stats) {
+          const row = document.createElement('tr');
+          const brand = document.createElement('th');
+
+          brand.scope = 'row';
+          brand.textContent = item.brand;
+          row.append(brand);
+
+          const values = [
+            number.format(Number(item.total_cars)),
+            formatPrice(item.min_price),
+            formatPrice(item.max_price)
+          ];
+
+          for (const value of values) {
+            const cell = document.createElement('td');
+            cell.textContent = value;
+            row.append(cell);
+          }
+
+          brandRows.append(row);
+        }
+
+        tableWrap.hidden = false;
+        statusMessage.textContent = '';
+      } catch (error) {
+        statusMessage.textContent = 'Статистика жүктелмеді. Бетті жаңартып көр.';
+        console.error(error);
+      }
+    }
+
+    loadBrandStats();
+  </script>
+</body>
+</html>
