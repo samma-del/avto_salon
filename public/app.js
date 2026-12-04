@@ -129,8 +129,40 @@ function createCarCard(car) {
     carId: String(car.car_id)
   })}`;
 
-  details.append(summary, specs);
-  card.append(title, year, price, createFavoriteButton(car), testDriveLink, details);
+    const photo = document.createElement('div');
+  photo.className = 'car-photo';
+  photo.textContent = 'Фото қосылмаған';
+
+  if (car.photo_url) {
+    const image = document.createElement('img');
+    image.src = car.photo_url;
+    image.alt = `${car.brand} ${car.model}`;
+    image.loading = 'lazy';
+    image.referrerPolicy = 'no-referrer';
+    image.addEventListener('error', () => {
+      photo.textContent = 'Фото жүктелмеді';
+    }, { once: true });
+    photo.replaceChildren(image);
+  }
+
+  const sellerLink = document.createElement('a');
+  sellerLink.className = 'test-drive-link';
+  sellerLink.textContent = 'Сатушыға жазу →';
+  sellerLink.href = `/account.html?${new URLSearchParams({
+    carId: String(car.car_id)
+  })}`;
+
+  const calculatorLink = document.createElement('a');
+  calculatorLink.className = 'test-drive-link';
+  calculatorLink.textContent = 'Төлемді есептеу →';
+  calculatorLink.href = `/account.html?${new URLSearchParams({
+    price: String(car.price)
+  })}#calculator`;
+
+  card.append(
+    photo, title, year, price, createFavoriteButton(car),
+    testDriveLink, sellerLink, calculatorLink, details
+  );
   return card;
 }
 

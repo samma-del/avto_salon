@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Жеке кабинет | Автосалон</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/portal.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="/">← Каталогқа қайту</a>
+      <h1 id="account-title">Жеке кабинет</h1>
+      <p id="account-status" role="status"></p>
+    </header>
+
+    <div id="auth-panel" hidden>
+      <div class="filters">
+        <form id="login">
+          <h2>Аккаунтқа кіру</h2>
+
+          <label>
+            Email
+            <input name="email" type="email" maxlength="254"
+                   autocomplete="username" required>
+          </label>
+
+          <label>
+            Құпиясөз
+            <input name="password" type="password" maxlength="128"
+                   autocomplete="current-password" required>
+          </label>
+
+          <button class="favorite-button">Кіру</button>
+        </form>
+
+        <form id="register">
+          <h2>Тіркелу</h2>
+
+          <label>
+            Аккаунт түрі
+            <select name="role" required>
+              <option value="">Рөлді таңда</option>
+              <option value="customer">Сатып алушы</option>
+              <option value="seller">Сатушы</option>
+            </select>
+          </label>
+
+          <label>
+            Атың
+            <input name="name" minlength="2" maxlength="80"
+                   autocomplete="name" required>
+          </label>
+
+          <label>
+            Email
+            <input name="email" type="email" maxlength="254"
+                   autocomplete="username" required>
+          </label>
+
+          <label>
+            Құпиясөз (кемінде 12 таңба)
+            <input name="password" type="password" minlength="12" maxlength="128"
+                   autocomplete="new-password" required>
+          </label>
+
+          <button class="favorite-button">Тіркелу</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="dashboard" hidden>
+      <button id="logout" class="favorite-button" type="button">Шығу</button>
+
+      <section id="booking-panel" class="portal-panel" hidden>
+        <h2 id="booking-title">Менің тест-драйвтарым</h2>
+        <ul id="bookings"></ul>
+      </section>
+
+      <section id="chat-panel" class="portal-panel" hidden>
+        <h2>Хабарламалар</h2>
+
+        <form id="start-chat" hidden>
+          <div class="filters">
+            <label>Көлік <select name="carId" required></select></label>
+            <label>Сатушы <select name="sellerId" required></select></label>
+          </div>
+          <button class="favorite-button">Әңгіме ашу</button>
+        </form>
+
+        <label>Әңгіме <select id="threads"></select></label>
+        <button id="refresh-chat" class="favorite-button" type="button">
+          Хабарламаларды жаңарту
+        </button>
+        <ul id="messages" class="portal-messages"></ul>
+
+        <form id="send-message" hidden>
+          <label>
+            Хабарлама
+            <textarea name="body" rows="3" maxlength="1000" required></textarea>
+          </label>
+
+          <label>
+            Ұсынылатын баға (₸, міндетті емес)
+            <input name="offer" type="number" min="0.01"
+                   max="9999999999.99" step="0.01">
+          </label>
+
+          <button class="favorite-button">Жіберу</button>
+        </form>
+      </section>
+
+      <section id="photo-panel" class="portal-panel" hidden>
+        <h2>Көлік фотосын қосу</h2>
+
+        <form id="photo-form">
+          <label>Көлік <select name="carId" required></select></label>
+
+          <label>
+            Фотоның HTTPS сілтемесі
+            <input name="url" type="url" maxlength="1000" required>
+          </label>
+
+          <button class="favorite-button">Сақтау</button>
+        </form>
+      </section>
+
+      <section id="admin-panel" class="portal-panel" hidden>
+        <h2>Қолданушылар және рөлдер</h2>
+        <ul id="users"></ul>
+      </section>
+    </div>
+
+    <section id="calculator" class="portal-panel">
+      <h2>Төлем калькуляторы</h2>
+      <p>Ай сайынғы төлем шамамен есептеледі. Комиссия мен сақтандыру есепке кірмейді.</p>
+
+      <form id="payment-form">
+        <div class="filters">
+          <label>
+            Көлік бағасы (₸)
+            <input name="price" type="number" min="1" max="9999999999"
+                   step="0.01" required>
+          </label>
+
+          <label>
+            Алғашқы жарна (₸)
+            <input name="down" type="number" min="0" value="0" step="0.01" required>
+          </label>
+
+          <label>
+            Мерзімі (ай)
+            <input name="months" type="number" min="1" max="120" value="36" required>
+          </label>
+
+          <label>
+            Жылдық мөлшерлеме (%)
+            <input name="rate" type="number" min="0" max="100" step="0.01" required>
+          </label>
+        </div>
+
+        <button class="favorite-button">Есептеу</button>
+      </form>
+
+      <p id="payment-result" class="portal-output" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

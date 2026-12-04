@@ -198,3 +198,76 @@ summary {
   color: #ffc878;
   font-weight: 600;
 }
+
+[hidden] {
+  display: none !important;
+}
+
+.portal-panel {
+  margin: 20px 0;
+  padding: 20px;
+  border: 1px solid #353e4b;
+  border-radius: 12px;
+  background: #1c222b;
+}
+
+.portal-panel label,
+#auth-panel label {
+  margin-bottom: 12px;
+}
+
+.portal-panel textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #525b69;
+  border-radius: 8px;
+  background: #101318;
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+.portal-panel li {
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+.portal-panel a,
+#booking-account-link {
+  color: #ffc878;
+}
+
+.portal-messages {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.portal-messages li,
+.portal-output {
+  white-space: pre-wrap;
+}
+
+.car-photo {
+  display: grid;
+  place-items: center;
+  height: 160px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #101318;
+  color: #c5ccd6;
+}
+
+.car-photo img {
+  display: block;
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+}
+
+.test-drive-link {
+  display: block;
+  margin-top: 10px;
+  color: #ffc878;
+  font-weight: 600;
+}

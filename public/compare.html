@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Көліктерді салыстыру | Автосалон</title>
   <link rel="stylesheet" href="/style.css">
+  <script src="/portal.js" defer></script>
 </head>
 <body>
   <main>
@@ -42,6 +43,22 @@
       <table aria-label="Көліктердің сипаттамаларын салыстыру">
         <thead id="comparison-head"></thead>
         <tbody id="comparison-body"></tbody>
+
+        <section class="portal-panel">
+  <h2>Салыстыру көмекшісі</h2>
+  <form id="advice-form">
+    <label>Саған не маңызды?
+      <select name="priority">
+        <option value="price">Бағасы төмен</option>
+        <option value="year">Шыққан жылы жаңа</option>
+        <option value="mileage">Жүрісі аз</option>
+      </select>
+    </label>
+    <button class="favorite-button">Ұсыныс алу</button>
+  </form>
+  <p id="advice-result" class="portal-output" role="status"></p>
+  <a id="advice-login" href="/account.html?next=compare" hidden>Аккаунтқа кіру →</a>
+</section>
       </table>
     </div>
   </main>
