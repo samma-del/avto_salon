@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тест-драйв төлемі | Qadam Auto</title>
+  <link rel="stylesheet" href="/style.css">
+
+  <style>
+    .checkout {
+      max-width: 520px;
+    }
+
+    .checkout [hidden] {
+      display: none !important;
+    }
+
+    .checkout fieldset {
+      margin: 16px 0;
+      padding: 12px;
+      border: 1px solid #353e4b;
+      border-radius: 10px;
+    }
+
+    .checkout legend {
+      padding: 0 6px;
+    }
+
+    .card-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid #525b69;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .card-option input {
+      width: auto;
+      margin: 0;
+      accent-color: #ffc878;
+    }
+
+    .card-option:has(input:checked) {
+      border-color: #ffc878;
+      background: #29251f;
+    }
+
+    #pay:disabled {
+      opacity: .55;
+      cursor: default;
+    }
+
+    .payment-success {
+      padding: 16px;
+      border: 1px solid #438b68;
+      border-radius: 10px;
+      background: #152d22;
+      color: #bcf4d3;
+    }
+
+    .payment-success h2 {
+      margin: 0 0 8px;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <a href="/account.html">← Жеке кабинет</a>
+      <h1>Тест-драйв төлемі</h1>
+    </header>
+
+    <section class="portal-panel checkout">
+      <p><strong>Демо режим.</strong> Ақша алынбайды.</p>
+      <p id="payment-status" role="status">Өтінім жүктеліп жатыр…</p>
+
+      <form id="payment-form" hidden>
+        <fieldset id="card-options">
+          <legend>Демо картаны таңда</legend>
+
+          <label class="card-option">
+            <input type="radio" name="demoCard" value="Visa •••• 4242" required>
+            <span>Visa · •••• 4242</span>
+          </label>
+
+          <label class="card-option">
+            <input type="radio" name="demoCard" value="Mastercard •••• 5556" required>
+            <span>Mastercard · •••• 5556</span>
+          </label>
+        </fieldset>
+
+        <button id="pay" class="favorite-button" type="submit" disabled>
+          Төлеу
+        </button>
+      </form>
+
+      <div id="payment-success" class="payment-success"
+           role="status" aria-atomic="true" hidden>
+        <h2>✓ Демо төлем сәтті өтті</h2>
+        <p id="payment-receipt"></p>
+        <a class="test-drive-link" href="/account.html">Өтінімдеріме өту →</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const bookingId = new URLSearchParams(location.search).get('booking') ?? '';
+    const statusText = document.querySelector('#payment-status');
+    const form = document.querySelector('#payment-form');
+    const cardOptions = document.querySelector('#card-options');
+    const pay = document.querySelector('#pay');
+    const success = document.querySelector('#payment-success');
+    const receipt = document.querySelector('#payment-receipt');
+
+    const money = new Intl.NumberFormat('kk-KZ', {
+      style: 'currency',
+      currency: 'KZT',
+      maximumFractionDigits: 2
+    });
+
+    async function paymentApi(action) {
+      const response = await fetch(
+        `/api/test-payments/${encodeURIComponent(bookingId)}/${action}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}',
+          cache: 'no-store'
+        }
+      );
+
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        const error = new Error(data?.error ?? `Сұраныс қатесі (${response.status}).`);
+        error.status = response.status;
+        throw error;
+      }
+
+      if (!data || !['paid', 'pending'].includes(data.state) ||
+          typeof data.amount !== 'number' || !Number.isFinite(data.amount) ||
+          data.amount <= 0) {
+        throw new Error('Серверден төлем туралы жарамды жауап келмеді.');
+      }
+
+      return data;
+    }
+
+    function showSuccess(amount, card) {
+      form.hidden = true;
+      statusText.hidden = true;
+      success.hidden = false;
+      receipt.textContent = `Өтінім №${bookingId} · ${money.format(amount)}` +
+        (card ? ` · ${card}` : '');
+    }
+
+    async function loadPayment() {
+      if (!/^[1-9]\d{0,9}$/.test(bookingId) || Number(bookingId) > 2147483647) {
+        statusText.textContent = 'Өтінім нөмірі табылмады.';
+        return;
+      }
+
+      try {
+        const payment = await paymentApi('check');
+
+        if (payment.state === 'paid') {
+          showSuccess(payment.amount);
+          return;
+        }
+
+        statusText.textContent = `Өтінім №${bookingId} · ${money.format(payment.amount)}`;
+        pay.textContent = `${money.format(payment.amount)} төлеу`;
+        form.hidden = false;
+        pay.disabled = !form.querySelector('input:checked');
+      } catch (error) {
+        statusText.textContent = error.message;
+      }
+    }
+
+    form.addEventListener('change', () => {
+      pay.disabled = !form.querySelector('input:checked');
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const selectedCard = form.querySelector('input:checked');
+      if (!selectedCard || pay.disabled) return;
+
+      pay.disabled = true;
+      cardOptions.disabled = true;
+      statusText.textContent = 'Демо төлем өңделіп жатыр…';
+
+      let canRetry = true;
+
+      try {
+        const payment = await paymentApi('start');
+
+        if (payment.state !== 'paid') {
+          throw new Error(
+            'Төлем расталмады. Сервердегі демо payment.js файлын тексер.'
+          );
+        }
+
+        showSuccess(payment.amount, selectedCard.value);
+      } catch (error) {
+        statusText.textContent = error.message;
+        canRetry = ![400, 401, 403, 404, 409].includes(error.status);
+      } finally {
+        cardOptions.disabled = !canRetry;
+        pay.disabled = form.hidden || !canRetry;
+      }
+    });
+
+    loadPayment();
+  </script>
+</body>
+</html>

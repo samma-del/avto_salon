@@ -147,8 +147,8 @@ form.addEventListener('submit', async (event) => {
     form.reset();
     refreshTimes = true;
     message.textContent = `Өтінім қабылданды. Нөмірі: ${data.requestId}`;
-  } catch {
-    message.textContent = 'Өтінімнің нәтижесін тексеру мүмкін болмады.';
+    location.assign(`/payment.html?booking=${encodeURIComponent(data.requestId)}`);
+    message.textContent = `Өтінім қабылданды. Нөмірі: ${data.requestId}`;
     refreshTimes = true;
   } finally {
     for (const field of fields) {

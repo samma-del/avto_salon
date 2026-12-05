@@ -125,9 +125,28 @@
           `№${booking.request_id} · ${booking.car} · ${booking.slot}${customer} · ${state}`
         );
 
+if (booking.fee_amount != null) {
+  const payment = document.createElement('p');
+  payment.textContent =
+    `Тест-драйв бағасы: ${kzt.format(Number(booking.fee_amount))}`;
+
+  if (booking.refund_amount != null) {
+    payment.textContent +=
+      ` · Ұсталған сома: ${kzt.format(Number(booking.retained_amount))}` +
+      ` · Есептелген қайтарым: ${kzt.format(Number(booking.refund_amount))}`;
+  }
+
+  item.append(payment);
+}
+
         if (booking.can_cancel) {
           addButton(item, 'Өтінімнен бас тарту', (button) => {
-            if (!confirm(`№${booking.request_id} өтінімінен бас тартасың ба?`)) return;
+            const warning = booking.fee_amount == null
+  ? `№${booking.request_id} өтінімінен бас тартасың ба?`
+  : `№${booking.request_id} өтінімінен бас тартасың ба?\n` +
+    'Тест-драйв күніне дейін 7%, сол күні 80% ұсталады.';
+
+if (!confirm(warning)) return;
 
             action(button, async () => {
               await portalApi(`/api/portal/bookings/${booking.request_id}/cancel`, {});

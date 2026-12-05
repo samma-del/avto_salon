@@ -303,6 +303,7 @@ module.exports = function mountPortal(app, pool) {
   router.get('/bookings', role('customer', 'admin'), async (req, res) => {
     const { rows } = await pool.query(
       `SELECT r.request_id, b.name || ' ' || c.model AS car, r.customer_name,
+              r.fee_amount, r.retained_amount, r.refund_amount,
               to_char(r.drive_date + r.drive_time, 'DD.MM.YYYY HH24:MI') AS slot,
               r.cancelled_at IS NOT NULL AS cancelled,
               r.cancelled_at IS NULL AND ${futureBooking} AS can_cancel

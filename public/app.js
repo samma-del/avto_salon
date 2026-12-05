@@ -93,8 +93,9 @@ function createCarCard(car) {
   const details = document.createElement('details');
   const summary = document.createElement('summary');
   const specs = document.createElement('dl');
+  const carName = `${car.brand} ${car.model}`;
 
-  title.textContent = `${car.brand} ${car.model}`;
+  title.textContent = carName;
   year.textContent = `${car.year} жыл`;
   price.className = 'price';
   price.textContent = formatPrice(car.price);
@@ -106,8 +107,8 @@ function createCarCard(car) {
     : `${number.format(Number(car.mileage_km))} км`;
 
   const fields = [
-    ['Түсі', car.color],
     ['Кузов түрі', car.body_type],
+    ['Түсі', car.color],
     ['Беріліс қорабы', car.transmission],
     ['Отын түрі', car.fuel_type],
     ['Жүрісі', mileage]
@@ -115,54 +116,81 @@ function createCarCard(car) {
 
   for (const [label, value] of fields) {
     const term = document.createElement('dt');
-    const description = document.createElement('dd');
-
+    const definition = document.createElement('dd');
     term.textContent = label;
-    description.textContent = value ?? 'Көрсетілмеген';
-    specs.append(term, description);
+    definition.textContent = value ?? 'Көрсетілмеген';
+    specs.append(term, definition);
   }
 
-   const testDriveLink = document.createElement('a');
-  testDriveLink.className = 'test-drive-link';
-  testDriveLink.textContent = 'Тест-драйвқа жазылу →';
-  testDriveLink.href = `/test-drive.html?${new URLSearchParams({
-    carId: String(car.car_id)
-  })}`;
+  details.append(summary);
 
-    const photo = document.createElement('div');
+  if (car.description) {
+    const description = document.createElement('p');
+    description.textContent = car.description;
+    details.append(description);
+  }
+
+  details.append(specs);
+
+  if (car.model_photo_source && car.model_photo_credit) {
+    const credit = document.createElement('a');
+    credit.className = 'test-drive-link';
+    credit.href = car.model_photo_source;
+    credit.target = '_blank';
+    credit.rel = 'noopener noreferrer';
+    credit.textContent = `Үлгі фото: ${car.model_photo_credit}`;
+    details.append(credit);
+  }
+
+  const photo = document.createElement('div');
   photo.className = 'car-photo';
   photo.textContent = 'Фото қосылмаған';
 
-  if (car.photo_url) {
+  const modelPhoto = car.model_photo_url;
+  const customPhoto = car.photo_url?.trim();
+  const oldCommonsLink = customPhoto?.startsWith(
+    'https://commons.wikimedia.org/wiki/Special:FilePath/'
+  );
+  let photoSource = oldCommonsLink && modelPhoto ? modelPhoto : customPhoto || modelPhoto;
+
+  if (photoSource) {
     const image = document.createElement('img');
-    image.src = car.photo_url;
-    image.alt = `${car.brand} ${car.model}`;
+    image.alt = carName;
     image.loading = 'lazy';
     image.referrerPolicy = 'no-referrer';
+
     image.addEventListener('error', () => {
-      photo.textContent = 'Фото жүктелмеді';
-    }, { once: true });
+      if (modelPhoto && photoSource !== modelPhoto) {
+        photoSource = modelPhoto;
+        image.src = photoSource;
+      } else {
+        photo.textContent = 'Фото жүктелмеді';
+      }
+    });
+
+    image.src = photoSource;
     photo.replaceChildren(image);
   }
 
-  const sellerLink = document.createElement('a');
-  sellerLink.className = 'test-drive-link';
-  sellerLink.textContent = 'Сатушыға жазу →';
-  sellerLink.href = `/account.html?${new URLSearchParams({
-    carId: String(car.car_id)
-  })}`;
+  const carQuery = new URLSearchParams({ carId: String(car.car_id) });
+  const priceQuery = new URLSearchParams({ price: String(car.price) });
 
-  const calculatorLink = document.createElement('a');
-  calculatorLink.className = 'test-drive-link';
-  calculatorLink.textContent = 'Төлемді есептеу →';
-  calculatorLink.href = `/account.html?${new URLSearchParams({
-    price: String(car.price)
-  })}#calculator`;
+  const links = [
+    ['Тест-драйвқа жазылу →', `/test-drive.html?${carQuery}`],
+    ['Сатушыға жазу →', `/account.html?${carQuery}`],
+    ['Төлемді есептеу →', `/account.html?${priceQuery}#calculator`]
+  ].map(([label, url]) => {
+    const link = document.createElement('a');
+    link.className = 'test-drive-link';
+    link.textContent = label;
+    link.href = url;
+    return link;
+  });
 
   card.append(
-    photo, title, year, price, createFavoriteButton(car),
-    testDriveLink, sellerLink, calculatorLink, details
+    photo, title, year, price, createFavoriteButton(car), ...links, details
   );
+
   return card;
 }
 
